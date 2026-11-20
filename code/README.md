@@ -1,8 +1,8 @@
 # Dependent complex Gaussian processes: simulation code
 
-Code for the experiments of "When Are Instantaneous Amplitude and Frequency Determined by the Data? Dependent Complex Gaussian Processes for Multicomponent Signals".
+Code for the experiments of "Mode Mixing as Posterior Uncertainty: Dependent Complex Gaussian Processes for Instantaneous Amplitude and Frequency".
 
-Experiments A to C use synthetic signals. Experiment D uses the public EEG Motor Movement/Imagery dataset (PhysioNet, eegmmidb 1.0.0).
+Experiments A to C use synthetic signals. Experiments D (one electrode) and E (two electrodes) use the public EEG Motor Movement/Imagery dataset (PhysioNet, eegmmidb 1.0.0).
 
 ## Requirements
 
@@ -14,7 +14,7 @@ pip install numpy scipy matplotlib EMD-signal mne
 
 ## EEG data
 
-Download the eyes-open resting runs `S001R01.edf` to `S010R01.edf` from https://physionet.org/content/eegmmidb/1.0.0/ and place them in `data/eegmmidb/` at the repository root (this folder is not version-controlled).
+From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 to S010, run R01 (eyes-open rest, Experiment D), run R02 (eyes-closed rest) and run R03 (real fist movement) (Experiment E), for example `S001R01.edf`, `S001R02.edf`, `S001R03.edf`. Place all files in `data/eegmmidb/` at the repository root (this folder is not version-controlled).
 
 ## Files
 
@@ -26,6 +26,11 @@ Download the eyes-open resting runs `S001R01.edf` to `S010R01.edf` from https://
 - `exp_d1_eeg_real.py`: resting EEG, held-out predictive check and mu decomposition ambiguity (Section VII-D). About 1 min.
 - `exp_d2_eeg_injected.py`: oscillation injected into real EEG, against band-pass filtering and the Hilbert transform (Section VII-D). About 8 min.
 - `plot_exp_d.py`: Fig. 5 from the results of D1 and D2.
+- `eeg_twochannel.py`: two-channel model (monopolar C3 and the occipital mean of O1, Oz, O2): mu and beta at C3, occipital alpha with a complex gain into C3, two background components with complex coherence between channels; multivariate Whittle fitting on the Welch cross-spectral matrix, exact joint posterior, multichannel ambiguity (Proposition 6, Corollary 3), epoch-level power of the mu component.
+- `exp_e1_twochannel_rest.py`: eyes-closed rest (R02), same hyperparameters conditioned on C3 alone or on C3 and O: held-out prediction, mu ambiguity, amplitude band width (Section VII-E). About 5 min.
+- `exp_e2_twochannel_injected.py`: known oscillation under real occipital alpha leakage, against the one-channel GP, band-pass and Hilbert, regression on O and EMD (Section VII-E). Needs the E1 summary. About 15 min.
+- `exp_e3_erd.py`: mu desynchronization during right-fist movement (R03), condition-level posterior of the power change, against band power on C3, after regression on O and on the Laplacian (Section VII-E). About 12 min.
+- `plot_exp_e.py`: Fig. 6 from the results of E1 to E3.
 
 Each script writes a JSON summary with every number quoted in the paper, a `.npz` file with the raw results and the figure (PDF and PNG) to `results/`.
 
@@ -38,6 +43,10 @@ python exp_c_bedrosian.py
 python exp_d1_eeg_real.py
 python exp_d2_eeg_injected.py
 python plot_exp_d.py
+python exp_e1_twochannel_rest.py
+python exp_e2_twochannel_injected.py
+python exp_e3_erd.py
+python plot_exp_e.py
 ```
 
 Random seeds are fixed in each script.
