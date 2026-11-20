@@ -1,0 +1,105 @@
+{
+  "overall_mean_heldout_coverage": 0.9559027777777778,
+  "overall_median": {
+    "heldout_coverage": 0.96875,
+    "heldout_rmse_rel": 0.8314916585977297,
+    "mu_freq_hz": 11.828347778353713,
+    "mu_sd_hz": 1.5,
+    "mu_power_share": 0.03796203683459413,
+    "mu_ambiguity_fraction": 0.372705473204425,
+    "mu_amp_relwidth": 1.7599133458235316
+  },
+  "corr_ambiguity_vs_amp_relwidth": 0.7791193584982755,
+  "per_subject_median": {
+    "S001": {
+      "heldout_coverage": 0.9791666666666666,
+      "heldout_rmse_rel": 0.8644601218764857,
+      "mu_freq_hz": 11.76813473465647,
+      "mu_sd_hz": 0.9797569602991125,
+      "mu_power_share": 0.2594545730280938,
+      "mu_ambiguity_fraction": 0.0736743933392691,
+      "mu_amp_relwidth": 1.1675995358181561
+    },
+    "S002": {
+      "heldout_coverage": 0.9166666666666667,
+      "heldout_rmse_rel": 0.9547740695933002,
+      "mu_freq_hz": 12.12113570717113,
+      "mu_sd_hz": 0.4595396765981863,
+      "mu_power_share": 0.10116717369905387,
+      "mu_ambiguity_fraction": 0.28555128083298853,
+      "mu_amp_relwidth": 1.7729533053933197
+    },
+    "S003": {
+      "heldout_coverage": 0.9583333333333333,
+      "heldout_rmse_rel": 0.8756743476246764,
+      "mu_freq_hz": 11.345607298334565,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.03691529166870453,
+      "mu_ambiguity_fraction": 0.5165090350682209,
+      "mu_amp_relwidth": 1.8338923435887922
+    },
+    "S004": {
+      "heldout_coverage": 0.9791666666666667,
+      "heldout_rmse_rel": 0.6640692276299031,
+      "mu_freq_hz": 13.5,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.03730269891061828,
+      "mu_ambiguity_fraction": 0.312092954287313,
+      "mu_amp_relwidth": 1.6140218531198323
+    },
+    "S005": {
+      "heldout_coverage": 0.9583333333333334,
+      "heldout_rmse_rel": 0.9149241447633836,
+      "mu_freq_hz": 9.125318044681743,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.09896626010718063,
+      "mu_ambiguity_fraction": 0.3600267442023261,
+      "mu_amp_relwidth": 1.6849444533223608
+    },
+    "S006": {
+      "heldout_coverage": 0.9791666666666666,
+      "heldout_rmse_rel": 0.7832156718600949,
+      "mu_freq_hz": 13.5,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.03862137475856998,
+      "mu_ambiguity_fraction": 0.38538420220652386,
+      "mu_amp_relwidth": 1.831975650903821
+    },
+    "S007": {
+      "heldout_coverage": 0.9895833333333333,
+      "heldout_rmse_rel": 0.7714439830758733,
+      "mu_freq_hz": 12.799817636376995,
+      "mu_sd_hz": 0.2579483772181919,
+      "mu_power_share": 0.09467654486670973,
+      "mu_ambiguity_fraction": 0.21449409822004725,
+      "mu_amp_relwidth": 1.5783902157839234
+    },
+    "S008": {
+      "heldout_coverage": 1.0,
+      "heldout_rmse_rel": 0.8527579443925275,
+      "mu_freq_hz": 11.346706422040754,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.03672917310567262,
+      "mu_ambiguity_fraction": 0.42836528922035794,
+      "mu_amp_relwidth": 1.8287948851696656
+    },
+    "S009": {
+      "heldout_coverage": 0.9895833333333333,
+      "heldout_rmse_rel": 0.7715457072755333,
+      "mu_freq_hz": 9.109626692690775,
+      "mu_sd_hz": 0.05000000000000001,
+      "mu_power_share": 9.635788130348365e-05,
+      "mu_ambiguity_fraction": 0.9863050770124687,
+      "mu_amp_relwidth": 2.0602111760697706
+    },
+    "S010": {
+      "heldout_coverage": 0.9270833333333333,
+      "heldout_rmse_rel": 0.8979162982547273,
+      "mu_freq_hz": 11.888560822050957,
+      "mu_sd_hz": 1.5,
+      "mu_power_share": 0.025591182087693804,
+      "mu_ambiguity_fraction": 0.4104946679011662,
+      "mu_amp_relwidth": 1.8492743776035203
+    }
+  }
+}
