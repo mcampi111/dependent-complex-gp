@@ -1,0 +1,347 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\todo}[1]{{\color{magenta}[#1]}}
+
+\begin{document}
+
+\title{When Are Instantaneous Amplitude and Frequency Determined by the Data? Dependent Complex Gaussian Processes for Multicomponent Signals}
+
+\author{Marta~Campi,
+        Isaiah~T.~Katz,
+        Gareth~W.~Peters,
+        and~Dorota~Toczydlowska%
+\thanks{M. Campi is with the Deep Hearing Lab, University of Zurich and University Hospital Zurich, Zurich, Switzerland, and with Institut Pasteur, Universit\'e Paris Cit\'e, Inserm, Institut de l'Audition, IHU reConnect, F-75012 Paris, France (e-mail: marta.campi@uzh.ch).}%
+\thanks{I. T. Katz and G. W. Peters are with the Department of Statistics and Applied Probability, University of California Santa Barbara, Santa Barbara, CA 93106, USA (e-mail: isaiahkatz@ucsb.edu; garethpeters@ucsb.edu).}%
+\thanks{D. Toczydlowska is with NVIDIA, Warsaw, Poland (e-mail: dtoczydlowska@gmail.com).}}
+
+\markboth{IEEE Transactions on Signal Processing}%
+{Campi \MakeLowercase{\textit{et al.}}: Dependent Complex Gaussian Processes for Multicomponent Signals}
+
+\maketitle
+
+\begin{abstract}
+A real-valued signal does not determine its instantaneous amplitude and frequency: infinitely many amplitude and phase pairs reproduce the same observation, and for multicomponent signals even the split into components is not unique. The Hilbert transform and the empirical mode decomposition resolve this ambiguity by convention, with no indication of when the answer is supported by the data. We recast the problem statistically. Each component is modelled as the real part of a complex Gaussian process whose imaginary part is a quadrature completion of the real part, and the components are allowed to be dependent through a multi-output spectral prior. We prove three results. First, under circular symmetry, a complex Gaussian process that is analytic in expectation is analytic almost surely; residual uncertainty in the quadrature completion therefore requires a non-circular model, and the pseudo-covariance equals that residual. Second, given the observed sum, the posterior variance of a component at frequency $\omega$ is governed by the rank of the cross-spectral matrix; for two components it equals $S_{11}S_{22}(1-\gamma^2)/\one^\top S\one$, where $\gamma$ is the spectral coherence, so components are determined by the data exactly where their spectra are disjoint or fully coherent. Third, the posterior uncertainty of each analytic component decomposes additively into a decomposition term and a quadrature term. In simulations the predicted decomposition variance matches the empirical error, the posterior separates two tones well beyond the regime where empirical mode decomposition merges them, and a declared quadrature residual restores calibrated amplitude bands when Bedrosian's condition fails.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Analytic signal, Hilbert transform, instantaneous frequency, complex Gaussian process, multi-output Gaussian process, circularity, empirical mode decomposition, spectral coherence.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{nstantaneous} amplitude and frequency are among the most widely used descriptors of non-stationary signals, from neural oscillations to speech and mechanical vibrations \cite{Boashash1992a,Boashash1992b,Cohen1995}. Their definition rests on writing a real signal as $x(t)=a(t)\cos\phi(t)$. This representation is not unique: any pair $(a,\phi)$ with $a\cos\phi=x$ reproduces the observation. The standard resolution is the analytic signal, whose imaginary part is the Hilbert transform of $x$ \cite{Gabor1946,Vakman1996}. The choice is canonical, but Bedrosian's theorem \cite{Wang2009} shows that it recovers a given amplitude and phase only when their spectra do not overlap. Outside that regime the analytic signal still returns a single answer, and nothing in the answer signals that it is one choice among many.
+
+For multicomponent signals the ambiguity compounds. The empirical mode decomposition (EMD) \cite{Huang1998} and synchrosqueezing \cite{Daubechies2011} first split $x$ into components and then apply the Hilbert transform to each. The split itself is not unique: Rilling and Flandrin \cite{RillingFlandrin2008} characterised the region of frequency and amplitude ratios where EMD separates two tones and showed a sharp transition to mode mixing. Again the method returns one decomposition, with no statement of how much the data support it.
+
+Probabilistic approaches address part of this. Turner and Sahani \cite{Turner2011} and Cemgil and Godsill \cite{Cemgil2005} cast demodulation as inference in state-space models. Ambrogioni and Maris \cite{Ambrogioni2019} modelled an observed signal as the real part of a complex Gaussian process (GP) whose covariance is the quadrature filter applied to a real kernel, and showed that the resulting process is analytic; they also introduced quasi-quadrature covariances that relax the analyticity constraint. Multi-output spectral kernels \cite{Ulrich_2015,Parra_2017,Alvarez_2012} and non-reversible kernels built from Hilbert transforms \cite{Rutten2020} provide the ingredients for dependence between outputs. What is missing is an account of \emph{when} the instantaneous amplitude and frequency of each component are determined by the data, and of the role that dependence between components plays in that answer.
+
+\subsection{Contributions}
+\begin{enumerate}
+\item \emph{Quadrature completion of a stationary GP} (Section~\ref{sec:completion}). We define a family of complex GPs whose imaginary part is a partial, noisy quadrature of the real part, parameterised by a quadrature degree $\rho(\omega)$ and a residual spectral density $S_\varepsilon(\omega)$. We prove that the family is valid, derive the conditional law of the imaginary part, and show (Corollary~\ref{cor:circular}) that circularity together with analyticity in expectation forces almost-sure analyticity. Residual uncertainty about the quadrature is therefore possible only in a non-circular model, and the pseudo-covariance equals $-k_\varepsilon$.
+\item \emph{Identifiability of dependent components} (Section~\ref{sec:multi}). For a sum of jointly stationary components with cross-spectral matrix $\bm S(\omega)$, we give the posterior covariance of each component's spectral increment given the sum, show that it vanishes if and only if $\bm S(\omega)$ has rank one, and obtain the closed form $S_{11}S_{22}(1-\gamma^2)/\one^\top\bm S\one$ for two components. Dependence between components, measured by coherence, reduces decomposition ambiguity; independence in overlapping bands maximises it.
+\item \emph{Additive uncertainty for analytic components.} The posterior uncertainty of each analytic component splits into a decomposition term and a quadrature term (Proposition~\ref{prop:total}). This separates what the data cannot resolve about the split from what they cannot resolve about the phase.
+\item \emph{Inference.} Posterior distributions of each component, its analytic completion, and its instantaneous amplitude and frequency from irregular, noisy samples, at a cost that does not grow with the number of components (Section~\ref{sec:inference}).
+\end{enumerate}
+
+The quadrature covariance of \cite{Ambrogioni2019} is the special case $M=1$, $\rho\equiv 1$, $S_\varepsilon\equiv 0$, and the analytic signal is its noise-free, fully observed limit.
+
+\section{Background}\label{sec:background}
+
+\subsection{Analytic signal and Bedrosian's theorem}
+For a real signal $x$ with Fourier transform $\mathcal{F}(x)(\omega)=\int x(t)e^{-2\pi i\omega t}\,dt$, the Hilbert transform $\Hil x = x * h$ with $h(t)=1/(\pi t)$ has transfer function $\mathcal{F}(h)(\omega)=-i\sgn\omega$. The quadrature filter $\mathcal{A}x=x+i\Hil x$ has transfer function $1+\sgn\omega=2\,\mathbf{1}_{\omega>0}$, so $\mathcal{A}x$ is analytic (Appendix~\ref{app:qf}). Writing $\mathcal{A}x = a e^{i\phi}$ defines the instantaneous amplitude $a$, phase $\phi$ and frequency $(2\pi)^{-1}\phi'$.
+
+Bedrosian's theorem \cite{Wang2009} states that if $\mathcal{F}(a)$ vanishes for $|\omega|>\Omega$ and $\mathcal{F}(\cos\phi)$ vanishes for $|\omega|<\Omega$, then $\Hil(a\cos\phi)=a\sin\phi$, so the analytic signal recovers $(a,\phi)$. When the two spectra overlap the identity fails, and the amplitude and phase returned by the analytic signal differ from any generating pair.
+
+\subsection{Stationary processes and spectral increments}
+A zero-mean, real, weakly stationary process $X$ with spectral density $S_X$ has the Cram\'er representation \cite{Yaglom1987}
+\begin{equation}\label{eq:cramer}
+X(t)=\int_\R e^{2\pi i\omega t}\,d\Phi_X(\omega),
+\end{equation}
+with orthogonal increments, $\E[d\Phi_X(\omega)\overline{d\Phi_X(\omega')}]=\delta(\omega-\omega')S_X(\omega)\,d\omega\,d\omega'$, and $d\Phi_X(-\omega)=\overline{d\Phi_X(\omega)}$. Linear time-invariant operators act by multiplication of increments; in particular $\Hil X(t)=\int e^{2\pi i\omega t}(-i\sgn\omega)\,d\Phi_X(\omega)$. For a jointly stationary real vector process with cross-spectral matrix $\bm S(\omega)$, $\bm S(\omega)$ is Hermitian positive semi-definite and $\bm S(-\omega)=\overline{\bm S(\omega)}$ (Cram\'er's theorem). All conditional statements on increments below are $L^2$ projections in the Gaussian Hilbert space spanned by the processes, which act frequency by frequency because increments at distinct frequencies are uncorrelated.
+
+\subsection{Complex Gaussian processes and circularity}
+A zero-mean complex GP $Z=X+iY$ is characterised by its covariance $k^z(t,s)=\E[Z(t)\overline{Z(s)}]$ and pseudo-covariance $c^z(t,s)=\E[Z(t)Z(s)]$ \cite{Picinbono1994,SchreierScharf2010}. The real and imaginary parts satisfy (Appendix~\ref{app:cov})
+\begin{align}
+\E[X(t)X(s)] &= \tfrac12\big(\re k^z+\re c^z\big),\notag\\
+\E[Y(t)Y(s)] &= \tfrac12\big(\re k^z-\re c^z\big),\notag\\
+\E[Y(t)X(s)] &= \tfrac12\big(\im k^z-\im c^z\big),\notag\\
+\E[X(t)Y(s)] &= \tfrac12\big(-\im k^z+\im c^z\big),\label{eq:xy}
+\end{align}
+with all kernels evaluated at $(t,s)$. $Z$ is circular when its law is invariant under $Z\mapsto e^{i\theta}Z$, which for Gaussian processes is equivalent to $c^z\equiv 0$. Circularity implies equal covariances of $X$ and $Y$ and an antisymmetric cross-covariance; it does not make $X$ and $Y$ independent as processes.
+
+\section{Quadrature Completion of a Stationary Process}\label{sec:completion}
+
+\subsection{The completion family}
+Let $X$ be observed (in principle) and $Y$ unobserved. We specify $Y$ through its spectral increments relative to those of $X$.
+
+\begin{definition}[Quadrature completion]\label{def:completion}
+Let $X$ be a zero-mean real stationary GP with spectral density $S_X$. Let $\rho:\R\to[-1,1]$ be even and measurable, let $S_\varepsilon\ge 0$ be an even integrable function, and let $V$ and $\varepsilon$ be zero-mean real stationary GPs, independent of each other and of $X$, with spectral densities $S_X$ and $S_\varepsilon$. The quadrature completion of $X$ with degree $\rho$ and residual $S_\varepsilon$ is the process $Y$ with increments
+\begin{equation}\label{eq:completion}
+d\Phi_Y = -i\sgn(\omega)\Big[\rho\,d\Phi_X+\sqrt{1-\rho^2}\,d\Phi_V\Big]+d\Phi_\varepsilon,
+\end{equation}
+and $Z=X+iY$ is the associated complex process.
+\end{definition}
+
+The two parameters have distinct roles. The degree $\rho$ interpolates between a Hilbert-transformed copy of $X$ ($\rho=1$) and an independent process with the same spectrum ($\rho=0$). The residual $S_\varepsilon$ adds uncertainty that is not tied to the spectrum of $X$.
+
+\begin{proposition}[Second-order structure]\label{prop:structure}
+The process $Y$ in \eqref{eq:completion} is real and jointly stationary with $X$, with
+\begin{align}
+S_Y &= S_X+S_\varepsilon,\qquad S_{YX}=-i\rho\sgn(\omega)\,S_X,\label{eq:spectra}\\
+k^z(\tau) &= 2\,\mathcal{A}_\rho k^x(\tau)+k_\varepsilon(\tau),\qquad c^z(\tau)=-k_\varepsilon(\tau),\label{eq:kz}
+\end{align}
+where $\mathcal{A}_\rho$ is the filter with transfer function $1+\rho(\omega)\sgn\omega$. The spectral density of $Z$ is $S_Z=2(1+\rho\sgn\omega)S_X+S_\varepsilon$. Conversely, every pair $(S_Y,S_{YX})$ of the form \eqref{eq:spectra} with $|\rho|\le 1$ and $S_\varepsilon\ge0$ defines a valid joint covariance.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:proofs}. The joint spectral matrix of $(X,Y)$ is
+\begin{equation}\label{eq:joint}
+\begin{bmatrix} S_X & i\rho\sgn(\omega)S_X\\ -i\rho\sgn(\omega)S_X & S_X+S_\varepsilon\end{bmatrix},
+\end{equation}
+whose determinant is $S_X^2(1-\rho^2)+S_XS_\varepsilon\ge0$. For $\rho\equiv1$ and $S_\varepsilon\equiv0$ it reduces to the quadrature covariance of \cite{Ambrogioni2019}, and the condition $|\rho|\le1$ recovers the validity bound for Hilbert-coupled two-output kernels in \cite{Rutten2020}.
+
+\subsection{Conditional law and analyticity}
+
+\begin{proposition}[Conditional law of the completion]\label{prop:conditional}
+Given $X$, the increments of $Y$ and $Z$ are Gaussian with
+\begin{align}
+\E[d\Phi_Y\mid X] &= -i\rho\sgn(\omega)\,d\Phi_X,\label{eq:condmean}\\
+\Var(d\Phi_Y\mid X) &= \big[(1-\rho^2)S_X+S_\varepsilon\big]\,d\omega,\label{eq:condvar}\\
+\E[d\Phi_Z\mid X] &= \big(1+\rho\sgn\omega\big)\,d\Phi_X.\notag
+\end{align}
+In particular, $Z$ is analytic in expectation, in the sense that $\E[d\Phi_Z\mid X]=0$ for $\omega<0$, if and only if $\rho=1$ almost everywhere on the support of $S_X$.
+\end{proposition}
+
+\begin{corollary}[Circularity forces almost-sure analyticity]\label{cor:circular}
+The completion $Z$ is circular if and only if $S_\varepsilon\equiv0$. If $Z$ is circular and analytic in expectation, then $\Var(d\Phi_Y\mid X)=0$, so $Y=\Hil X$ almost surely and $Z=\mathcal{A}X$ is analytic almost surely.
+\end{corollary}
+
+Corollary~\ref{cor:circular} sharpens the notion of analyticity in expectation used in earlier versions of this work and implicit in \cite{Ambrogioni2019}. Within circular models, analyticity in expectation is not weaker than analyticity: the quadrature completion is deterministic given $X$, and all posterior uncertainty about amplitude and phase comes from finite, noisy sampling of $X$. A model in which the analytic completion is uncertain even when $X$ is fully observed must be non-circular, and \eqref{eq:kz} shows that the departure from circularity is exactly the residual: $c^z=-k_\varepsilon$.
+
+\begin{remark}[What the data can and cannot identify]\label{rem:identify}
+The likelihood of observations of $X$ does not depend on $(\rho,S_\varepsilon)$, since these parameters only affect the unobserved $Y$. They are structural assumptions about the amplitude and phase representation, not quantities estimable from $x$. This is the statistical counterpart of the non-uniqueness of $(a,\phi)$: the data cannot select a quadrature, and the model makes the selection explicit. Our default is $\rho\equiv1$, which keeps the posterior mean of $Z$ analytic, with $S_\varepsilon$ either zero (Hilbert completion with sampling uncertainty only) or set to express a declared tolerance on the quadrature. Section~\ref{sec:multi} shows that the decomposition into components, by contrast, is partly identifiable from the data.
+\end{remark}
+
+\section{Dependent Components}\label{sec:multi}
+
+\subsection{Model}
+We observe $X=\sum_{m=1}^M X_m$, where $\bm X=(X_1,\dots,X_M)^\top$ is a zero-mean real jointly stationary GP with cross-spectral matrix $\bm S(\omega)$. Each component receives a quadrature completion; for clarity we take $\rho\equiv1$ and allow a residual vector process $\bm\varepsilon$, independent of $\bm X$, with spectral matrix $\bm\Sigma_\varepsilon(\omega)$:
+\begin{equation}\label{eq:multi}
+d\Phi_{\bm Y}=-i\sgn(\omega)\,d\Phi_{\bm X}+d\Phi_{\bm\varepsilon},\qquad \bm Z=\bm X+i\bm Y.
+\end{equation}
+The general case with a matrix-valued quadrature degree $\bm R(\omega)$ is treated in Appendix~\ref{app:proofs}.
+
+\begin{proposition}[Validity of the joint construction]\label{prop:validity}
+The joint spectral matrix of $(\bm X,\bm Y)$ is
+\begin{equation}\label{eq:jointM}
+\begin{bmatrix}1 & i\sgn\omega\\ -i\sgn\omega & 1\end{bmatrix}\otimes\bm S(\omega)+\begin{bmatrix}\bm 0&\bm 0\\ \bm 0&\bm\Sigma_\varepsilon(\omega)\end{bmatrix}\succeq 0,
+\end{equation}
+and the covariance between components is $k^z_{mm'}=2\mathcal{A}k^x_{mm'}+k^\varepsilon_{mm'}$. The sum $Z=\sum_m Z_m$ is analytic in expectation given $X$, with residual spectral density $\one^\top\bm\Sigma_\varepsilon\one$.
+\end{proposition}
+
+With $\bm\Sigma_\varepsilon\equiv0$, \eqref{eq:jointM} is the element-wise application of the quadrature filter to the cross-covariances $k^x_{mm'}$, which is therefore valid for any multi-output prior on $\bm X$. Positive semi-definiteness follows because the $2\times2$ factor has eigenvalues $0$ and $2$.
+
+\subsection{Decomposition ambiguity}
+The central question of this section is how well the sum determines its components.
+
+\begin{proposition}[Posterior of the components given the sum]\label{prop:decomp}
+Let $s(\omega)=\one^\top\bm S(\omega)\one>0$. Given $X$,
+\begin{align}
+\E[d\Phi_{\bm X}\mid X]&=\frac{\bm S\one}{s}\,d\Phi_X,\label{eq:wiener}\\
+\Cov(d\Phi_{\bm X}\mid X)&=\bm D(\omega)\,d\omega,\quad \bm D=\bm S-\frac{\bm S\one\one^\top\bm S}{s}.\label{eq:D}
+\end{align}
+Moreover $\bm D(\omega)=\bm 0$ if and only if $\rank\bm S(\omega)\le1$.
+\end{proposition}
+
+The conditional mean \eqref{eq:wiener} is the multichannel Wiener filter; the content of the proposition is the characterisation of when it is exact. A component is determined by the sum at frequency $\omega$ precisely when all components at that frequency are proportional to a single latent increment. Two situations satisfy this: disjoint spectral supports, where only one component is active at $\omega$, and full coherence, where the components are filtered versions of a common source.
+
+\begin{corollary}[Two components]\label{cor:two}
+For $M=2$, with coherence $\gamma^2(\omega)=|S_{12}|^2/(S_{11}S_{22})$,
+\begin{equation}\label{eq:two}
+D_{11}(\omega)=D_{22}(\omega)=\frac{S_{11}S_{22}\,\big(1-\gamma^2\big)}{S_{11}+S_{22}+2\re S_{12}}.
+\end{equation}
+\end{corollary}
+
+Equation \eqref{eq:two} separates the two ingredients of mode mixing. Spectral overlap enters through the product $S_{11}S_{22}$, which vanishes when supports are disjoint. Dependence enters through $1-\gamma^2$, which vanishes under full coherence. An independence prior ($\gamma\equiv0$) therefore maximises the ambiguity in overlapping bands, and a prior that correctly encodes coherence between components reduces it. This gives a concrete role to the dependence structures of Section~\ref{sec:priors}: they are not only modelling conveniences but determine which parts of the decomposition the data can resolve. In the two-tone setting of \cite{RillingFlandrin2008}, \eqref{eq:two} predicts a continuous growth of posterior variance as the tones approach in frequency, in place of the sharp separation boundary of EMD.
+
+\subsection{Total uncertainty of the analytic components}
+
+\begin{proposition}[Additive uncertainty]\label{prop:total}
+Given $X$, the increment of the $m$-th analytic component satisfies
+\begin{align}
+\E[d\Phi_{Z_m}\mid X]&=(1+\sgn\omega)\,\frac{(\bm S\one)_m}{s}\,d\Phi_X,\notag\\
+\Var(d\Phi_{Z_m}\mid X)&=\big[(1+\sgn\omega)^2D_{mm}+(\Sigma_\varepsilon)_{mm}\big]\,d\omega.\label{eq:total}
+\end{align}
+For $\omega>0$ the variance is $4D_{mm}+(\Sigma_\varepsilon)_{mm}$, a decomposition term plus a quadrature term; for $\omega<0$ only the quadrature term remains.
+\end{proposition}
+
+\subsection{Priors for dependence}\label{sec:priors}
+Any valid cross-spectral matrix $\bm S(\omega)$ can be used in \eqref{eq:multi}. Proposition~\ref{prop:decomp} gives a common lens on standard choices.
+
+\emph{Linear model of coregionalisation.} With $X_m=\sum_q a_{mq}U_q$ and independent latent processes $U_q$ of spectral density $S_q$ \cite{Journel_1979,Alvarez_2012}, $\bm S(\omega)=\sum_q\bm B_q S_q(\omega)$ with $\bm B_q=\bm a_q\bm a_q^\top$. The rank of $\bm S(\omega)$ equals the number of latent processes active at $\omega$, so components are identifiable exactly in bands served by a single latent process. The intrinsic coregionalisation model \cite{Goovaerts1997} with a rank-one $\bm B$ makes all components identifiable, at the price of identical spectral shapes.
+
+\emph{Spectral mixture kernels.} The cross-spectral mixture \cite{Ulrich_2015} and multi-output spectral mixture \cite{Parra_2017} kernels specify complex cross-spectra with phase and delay parameters, built from the spectral mixture kernel \cite{WilsonAdams2013}. They parameterise coherence directly and are the natural choice when components are expected to be phase-coupled, for example harmonics of a common fundamental.
+
+\emph{Convolution processes.} With $X_m=g_m*U+\eta_m$ for a common latent process $U$ and independent $\eta_m$ \cite{Alvarez_2009}, $\bm S=\bm g\bm g^H S_U+\diag(S_{\eta_m})$, and the coherence between components is controlled by the ratio of shared to idiosyncratic power.
+
+\section{Inference from Finite Noisy Samples}\label{sec:inference}
+
+\subsection{Posterior of the analytic components}
+We observe $x_j=X(t_j)+e_j$, $j=1,\dots,N$, at arbitrary times with independent Gaussian noise of variance $\sigma^2$. Since $X=\sum_mX_m$, the covariance of the observations is $\bm K_{xx}=[k^x(t_j-t_l)]_{jl}+\sigma^2\bm I$ with $k^x=\sum_{m,m'}k^x_{mm'}$. The cross-covariances needed for prediction follow from \eqref{eq:multi}:
+\begin{align}
+\Cov\big(X_m(t),x_j\big)&=\textstyle\sum_{m'}k^x_{mm'}(t-t_j),\notag\\
+\Cov\big(Y_m(t),x_j\big)&=\textstyle\sum_{m'}\Hil k^x_{mm'}(t-t_j).\notag
+\end{align}
+Because $Z_m$ is in general improper, we work with the real vector $(X_m(t),Y_m(t))$ and apply standard Gaussian conditioning \cite{RasmussenWilliams2006}. The posterior mean and covariance of all components and their completions at any set of times require one factorisation of $\bm K_{xx}$, so the dominant cost is $O(N^3)$ independently of $M$. For long signals the same computations can be carried out with state-space representations \cite{HartikainenSarkka2010} or spectral approximations, as in recent probabilistic audio models \cite{Wilkinson2019}.
+
+\subsection{Hilbert transforms of kernels}
+The completion requires $\Hil k^x_{mm'}$. For kernels defined by their spectra this is a frequency-domain multiplication by $-i\sgn\omega$, computed in closed form for Gaussian spectral components through the Faddeeva function, or numerically by fast Fourier transform. For spectral mixture components with centre $\mu_q$ and width $\sigma_q$, $\Hil$ maps $e^{-2\pi^2\sigma_q^2\tau^2}\cos(2\pi\mu_q\tau)$ to $e^{-2\pi^2\sigma_q^2\tau^2}\sin(2\pi\mu_q\tau)$ up to a correction controlled by the spectral mass of each Gaussian on the wrong side of the origin, which is negligible when $\mu_q\gg\sigma_q$.
+
+\subsection{Instantaneous amplitude and frequency}
+For each component, the posterior of $(X_m,Y_m)$ on a grid is Gaussian. The instantaneous amplitude $a_m=\sqrt{X_m^2+Y_m^2}$ has, pointwise, a Beckmann distribution, which reduces to a Rice distribution when the pointwise posterior covariance of $(X_m,Y_m)$ is isotropic; the phase has a projected normal distribution. The instantaneous frequency
+\begin{equation}
+\omega_m(t)=\frac{1}{2\pi}\,\frac{X_m(t)Y_m'(t)-Y_m(t)X_m'(t)}{X_m(t)^2+Y_m(t)^2}
+\end{equation}
+depends on derivatives, which are jointly Gaussian with the process for differentiable kernels. We report posterior medians and credible bands obtained by sampling the joint posterior of $(X_m,Y_m,X_m',Y_m')$.
+
+\subsection{Hyperparameters}
+Hyperparameters of $\bm S(\omega)$ and $\sigma^2$ are estimated by maximising the marginal likelihood of $x$, or sampled. By Remark~\ref{rem:identify}, $\bm\Sigma_\varepsilon$ does not enter the likelihood and is fixed by the analyst. The parameters of $\bm S$ are partly identifiable: the likelihood depends on $\bm S$ only through $s(\omega)=\one^\top\bm S\one$, so the split of power among components is informed by the parametric form of the prior. Proposition~\ref{prop:decomp} quantifies the consequence of this for the posterior of the components.
+
+\section{Relation to Existing Methods}
+The analytic signal is the limit of the model with $M=1$, $\rho\equiv1$, $S_\varepsilon\equiv0$ and a fully observed, noise-free $x$. The quadrature covariance construction of \cite{Ambrogioni2019} is the same model with finite noisy samples. EMD with Hilbert spectral analysis \cite{Huang1998} and synchrosqueezing \cite{Daubechies2011} return a single decomposition and a single analytic completion per component; in our framework they correspond to reporting the posterior mean while discarding $\bm D$ and $\bm\Sigma_\varepsilon$. Kernel complexification \cite{Bouboulis2011} and widely linear complex GP regression \cite{Boloix2015,TobarTurner2015} model complex-valued observations; here the complex structure is latent and only the real part is observed. Non-reversible multi-output kernels \cite{Rutten2020} use Hilbert-transformed cross-covariances to encode temporal asymmetry between observed outputs; our components are latent and the Hilbert coupling links each component to its own quadrature.
+
+\section{Experiments}\label{sec:experiments}
+All experiments use synthetic signals with known ground truth, in discrete time with unit sampling rate, so that frequencies are in cycles per sample. Kernels and their Hilbert transforms are computed by numerical integration of the cross-spectra on a grid of 8192 frequencies. Code to reproduce every number and figure is available from the authors \todo{repository link}.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig_exp_a.pdf}
+\caption{Decomposition ambiguity, theory against simulation (Section~\ref{sec:expA}). (a) Spectra of the two overlapping components. (b) Theoretical posterior variance density $D_{11}(\omega)$ of the first component given the noisy sum (lines) and empirical spectrum of the posterior error over 400 realisations (dots), for three coherences.}
+\label{fig:expA}
+\end{figure*}
+
+\subsection{Decomposition ambiguity: theory against simulation}\label{sec:expA}
+We test Proposition~\ref{prop:decomp} and Corollary~\ref{cor:two} directly. Two components have Gaussian spectral peaks of unit power centred at $0.10$ and $0.13$ with standard deviation $0.015$, so that their spectra overlap (Fig.~\ref{fig:expA}a), and a cross-spectrum of constant coherence $\gamma\in\{0,0.6,0.95\}$ and phase $0.7$. For each $\gamma$ we draw $R=400$ realisations of length $N=256$, observe the sum with white noise of variance $0.01$, and compute the posterior mean of the first component under the true prior. The Hann-windowed spectrum of the posterior error matches the theoretical density $D_{11}(\omega)$, with $s$ replaced by $s+\sigma^2$ to account for noise, at all three coherences (Fig.~\ref{fig:expA}b). Integrated over frequency, the theoretical posterior variance is $0.226$, $0.106$ and $0.0151$ for $\gamma=0$, $0.6$ and $0.95$; the empirical mean squared errors on the window interior are $0.231$, $0.106$ and $0.0150$, and the posterior variances reported by the model coincide with the theory. Coherence between components thus reduces the decomposition error by a factor of $15$ between $\gamma=0$ and $\gamma=0.95$, as predicted by the factor $1-\gamma^2$.
+
+The choice of prior matters. Fitting an independence prior to the same coherent data ($\gamma=0.95$) gives a mean squared error of $0.091$, six times that of the correct prior, and a reported posterior variance of $0.226$, about $2.5$ times the realised error: the independence assumption both degrades the decomposition and overstates its ambiguity.
+
+
+\subsection{Two tones: one or two components?}\label{sec:expB}
+Following \cite{RillingFlandrin2008}, we generate $x(t)=\cos(2\pi f_1t+\varphi_1)+a\cos(2\pi ff_1t+\varphi_2)+e(t)$ with $f_1=0.08$, $N=400$, random phases and noise standard deviation $0.02$, over $17$ frequency ratios $f\in[0.15,0.95]$ and $9$ amplitude ratios $\log_{10}a\in[-1,1]$. EMD \cite{Huang1998} estimates the high-frequency tone by its first intrinsic mode function. The GP uses two spectral-mixture components with an independence prior; all hyperparameters (centres, widths, powers and noise variance) are estimated by maximum marginal likelihood from periodogram-based and random initialisations, so the model is not told the tone frequencies. Errors and posterior standard deviations are reported relative to the root mean square of the high-frequency tone, on the window interior.
+
+EMD reproduces the behaviour described in \cite{RillingFlandrin2008}: the median relative error is $0.04$ for $f\le0.5$, and rises to $0.88$ for $0.5<f<0.8$ and to $1.00$ for $f\ge0.8$, where the two tones are merged (Fig.~\ref{fig:expB}a). The GP separates the tones over the whole grid, with a median relative error of $0.004$ (Fig.~\ref{fig:expB}b). Its posterior standard deviation tracks its error (correlation $0.85$ on the log scale; Fig.~\ref{fig:expB}c), and the 95\% bands cover the true tone at $94.7\%$ of interior samples on average over the grid.
+
+The grid above stays above the Fourier resolution of the window. To probe the regime where the decomposition is not determined by the data, we repeat the experiment for $f$ between $0.80$ and $0.995$, which brings the frequency spacing $\Delta f\cdot N$ from $6.4$ down to $0.16$ cycles per window (Fig.~\ref{fig:expBfine}). For $\Delta f\cdot N\ge3.2$ the median error and posterior standard deviation are both about $0.003$. As the spacing approaches one cycle per window, the posterior standard deviation rises ahead of the error ($0.11$ against $0.06$ at $1.28$ cycles, $0.28$ against $0.06$ at $0.96$ cycles), and coverage stays between $0.89$ and $1$. Below one cycle per window both error and standard deviation saturate near the scale of the tone and coverage drops to $0.66$, $0.64$ and $0.49$: there the two-component structure itself is no longer identified, and the plug-in hyperparameters no longer represent that uncertainty. EMD fails throughout this range (median relative error $\approx1.0$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig_exp_b.pdf}
+\caption{Two tones over the plane of frequency ratio $f$ and amplitude ratio $a$ (Section~\ref{sec:expB}). (a) Relative error of EMD. (b) Relative error of the GP posterior mean. (c) GP posterior standard deviation. Colour is $\log_{10}$ of the value relative to the tone root mean square; the dashed line is the $0.3$ contour of the EMD error.}
+\label{fig:expB}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig_exp_b_fine.pdf}
+\caption{Two tones near the Fourier resolution limit (Section~\ref{sec:expB}), as a function of the frequency spacing in cycles per window. (a) Median (line) and interquartile range (band) of the EMD error, the GP error and the GP posterior standard deviation, relative to the tone root mean square. (b) Coverage of the GP 95\% band.}
+\label{fig:expBfine}
+\end{figure*}
+
+\subsection{Bedrosian violations and the quadrature residual}\label{sec:expC}
+We generate $x(t)=a(t)\cos(2\pi f_0t+\varphi)+e(t)$ with $f_0=0.05$, $N=400$, noise standard deviation $0.05$, and a positive random envelope $a(t)=\exp(0.35\,z(t))$, where $z$ is a standardised Gaussian process with Gaussian spectrum of width $B$. As $B/f_0$ grows from $0.05$ to $1$, the spectra of envelope and carrier increasingly overlap and Bedrosian's condition fails. A single-component GP with a spectral-mixture prior is fitted by maximum marginal likelihood and completed with residual $S_\varepsilon=\kappa S_X$, $\kappa\in\{0,0.02,0.05,0.25\}$. We compare the posterior median instantaneous amplitude and its 95\% band with the true $a(t)$, and with the Hilbert amplitude $|x+i\Hil x|$, over $20$ realisations per bandwidth (Fig.~\ref{fig:expC}).
+
+When Bedrosian's condition holds, the GP amplitude has a relative error of $0.009$ against $0.047$ for the Hilbert amplitude, because the posterior also removes noise. As $B/f_0$ approaches $1$, both errors rise to about $0.10$: no completion recovers the generating envelope, as the non-uniqueness argument implies. The difference lies in the uncertainty statements. With $\kappa=0$ the bands reflect sampling noise only, as predicted by Corollary~\ref{cor:circular}, and their coverage falls from $0.90$ at $B/f_0=0.05$ to $0.58$ at $0.75$ and $0.53$ at $1$. A small declared residual restores calibration: with $\kappa=0.05$ coverage stays between $0.93$ and $0.99$ over the whole range, at the cost of wider bands ($0.31$ to $0.35$ of the envelope root mean square, against $0.03$ to $0.11$ for $\kappa=0$). A large residual ($\kappa=0.25$) overcovers ($\ge0.986$) with bands about twice as wide again, and slightly increases the error of the median when the condition holds ($0.021$ against $0.009$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig_exp_c.pdf}
+\caption{Bedrosian violations and the quadrature residual (Section~\ref{sec:expC}). (a) Median relative error of the instantaneous amplitude for the Hilbert transform and the GP with residual level $\kappa$. (b) Coverage of the true amplitude by the GP 95\% band. (c) One realisation at $B/f_0=0.75$: true envelope, Hilbert amplitude and 95\% bands with $\kappa=0$ and $\kappa=0.25$.}
+\label{fig:expC}
+\end{figure*}
+
+\subsection{Real data}
+\todo{Planned: non-sinusoidal sensorimotor mu rhythm in scalp EEG from the EEG Motor Movement/Imagery dataset \cite{Schalk2004,Goldberger2000}, testing whether the 20\,Hz component is phase-locked to the 10\,Hz component \cite{ColeVoytek2017} by comparing independent and coherent priors; and voiced speech \cite{Garofolo1993}, with per-harmonic amplitude and frequency. Not yet run.}
+
+\section{Discussion}
+The analytic signal answers the question ``what are the instantaneous amplitude and frequency of this signal?'' by convention. The framework developed here answers a different question: which parts of the amplitude, frequency and decomposition are determined by the data, and which are determined by assumptions. Three messages follow from the theory. Under circular symmetry the quadrature is deterministic, so uncertainty about phase requires an explicit, non-circular residual. The decomposition into components is identifiable exactly where the cross-spectral matrix has rank one, which links mode mixing to spectral overlap and to the absence of coherence. And the two sources of uncertainty add, so that a credible band on an instantaneous frequency can be attributed to the decomposition or to the quadrature.
+
+Limitations. The theory assumes stationarity, under which the spectral calculus is exact; non-stationary extensions through harmonisable processes or input warping are left for future work. The residual $\bm\Sigma_\varepsilon$ is not identifiable from the data and must be justified on substantive grounds. The identifiability results are stated for a fully observed sum; with finite samples they describe the asymptotic floor of the posterior variance.
+
+\section{Conclusion}
+We proposed a probabilistic account of instantaneous amplitude and frequency for multicomponent signals, built on dependent complex Gaussian processes. The account makes explicit what the analytic signal and the empirical mode decomposition leave implicit: whether the data determine the quantities they report. In simulations, the posterior uncertainty is calibrated where the theory says the data determine the decomposition, rises where they do not, and requires an explicit quadrature residual to remain honest when amplitude and phase spectra overlap.
+
+
+\appendices
+
+\section{Quadrature Filter and Analyticity}\label{app:qf}
+By the convolution theorem, $\mathcal{F}(\Hil x)=\mathcal{F}(x)\mathcal{F}(h)=-i\sgn(\omega)\mathcal{F}(x)$, so
+\begin{equation*}
+\mathcal{F}(\mathcal{A}x)=\mathcal{F}(x)\big(1-i^2\sgn\omega\big)=2\,\mathbf{1}_{\omega>0}\,\mathcal{F}(x),
+\end{equation*}
+and $\mathcal{A}x$ has no negative-frequency content.
+
+\section{Real and Imaginary Covariances}\label{app:cov}
+Writing $X=(Z+\bar Z)/2$ and $Y=(Z-\bar Z)/(2i)$,
+\begin{align*}
+\E[X(t)X(s)]&=\tfrac14\big(c^z+k^z+\bar k^z+\bar c^z\big)\\
+&=\tfrac12\big(\re k^z+\re c^z\big),\\
+\E[Y(t)Y(s)]&=-\tfrac14\big(c^z-k^z-\bar k^z+\bar c^z\big)\\
+&=\tfrac12\big(\re k^z-\re c^z\big),\\
+\E[X(t)Y(s)]&=-\tfrac{i}{4}\big(c^z-k^z+\bar k^z-\bar c^z\big)\\
+&=\tfrac12\big(-\im k^z+\im c^z\big),\\
+\E[Y(t)X(s)]&=-\tfrac{i}{4}\big(c^z+k^z-\bar k^z-\bar c^z\big)\\
+&=\tfrac12\big(\im k^z-\im c^z\big),
+\end{align*}
+where $k^z$, $c^z$ are evaluated at $(t,s)$ and $\bar k^z(t,s)=\E[\bar Z(t)Z(s)]$, $\bar c^z(t,s)=\E[\bar Z(t)\bar Z(s)]$. Hence $k^z=\E[XX]+\E[YY]+i(\E[YX]-\E[XY])$ and $c^z=\E[XX]-\E[YY]+i(\E[YX]+\E[XY])$.
+
+\section{Proofs}\label{app:proofs}
+
+\emph{Proof of Proposition~\ref{prop:structure}.} Since $\rho$ and $\sqrt{1-\rho^2}$ are even and $\sgn$ is odd, the coefficient of $d\Phi_X$ and $d\Phi_V$ in \eqref{eq:completion}, $c(\omega)=-i\sgn(\omega)\rho(\omega)$, satisfies $c(-\omega)=\overline{c(\omega)}$; together with $d\Phi_\cdot(-\omega)=\overline{d\Phi_\cdot(\omega)}$ for the real processes $X,V,\varepsilon$, this gives $d\Phi_Y(-\omega)=\overline{d\Phi_Y(\omega)}$, so $Y$ is real. Using independence and orthogonality of increments,
+$S_Y=\rho^2S_X+(1-\rho^2)S_X+S_\varepsilon=S_X+S_\varepsilon$ and $S_{YX}=\E[d\Phi_Y\overline{d\Phi_X}]/d\omega=-i\rho\sgn(\omega)S_X$.
+The cross-covariance $k_{YX}(\tau)=\E[Y(t+\tau)X(t)]=\int e^{2\pi i\omega\tau}S_{YX}(\omega)\,d\omega=\Hil_\rho k^x(\tau)$, where $\Hil_\rho$ has transfer function $-i\rho\sgn\omega$. As $S_{YX}$ is odd and purely imaginary, $k_{YX}$ is real and odd, so $k_{XY}(\tau)=k_{YX}(-\tau)=-k_{YX}(\tau)$. From Appendix~\ref{app:cov},
+$k^z=k^x+k^x+k_\varepsilon+i(k_{YX}-k_{XY})=2k^x+k_\varepsilon+2i\Hil_\rho k^x=2\mathcal{A}_\rho k^x+k_\varepsilon$
+and $c^z=k^x-(k^x+k_\varepsilon)+i(k_{YX}+k_{XY})=-k_\varepsilon$. The increment of $Z$ is $d\Phi_Z=(1+\rho\sgn\omega)d\Phi_X+\sgn(\omega)\sqrt{1-\rho^2}\,d\Phi_V+i\,d\Phi_\varepsilon$, whose variance density is $(1+\rho\sgn\omega)^2S_X+(1-\rho^2)S_X+S_\varepsilon=2(1+\rho\sgn\omega)S_X+S_\varepsilon$. For the converse, the matrix \eqref{eq:joint} is Hermitian with non-negative diagonal and determinant $S_X^2(1-\rho^2)+S_XS_\varepsilon\ge0$, hence positive semi-definite at every $\omega$, and Cram\'er's theorem gives a valid jointly stationary process. \hfill$\blacksquare$
+
+\emph{Proof of Proposition~\ref{prop:conditional}.} In the Gaussian Hilbert space, the projection of $d\Phi_Y(\omega)$ on the closed span of $X$ reduces to the projection on $d\Phi_X(\omega)$, because increments at other frequencies are uncorrelated with $d\Phi_Y(\omega)$. Hence $\E[d\Phi_Y\mid X]=S_{YX}S_X^{-1}d\Phi_X=-i\rho\sgn(\omega)d\Phi_X$ on the support of $S_X$, with conditional variance density $S_Y-|S_{YX}|^2/S_X=(1-\rho^2)S_X+S_\varepsilon$. The conditional mean of $d\Phi_Z=d\Phi_X+i\,d\Phi_Y$ is $(1+\rho\sgn\omega)d\Phi_X$, which vanishes for $\omega<0$ on the support of $S_X$ if and only if $\rho=1$ there. \hfill$\blacksquare$
+
+\emph{Proof of Corollary~\ref{cor:circular}.} By \eqref{eq:kz}, $c^z\equiv0$ if and only if $k_\varepsilon\equiv0$, that is $S_\varepsilon\equiv0$. If in addition $\rho=1$ on the support of $S_X$, the conditional variance \eqref{eq:condvar} vanishes, so $d\Phi_Y=-i\sgn(\omega)d\Phi_X$ in $L^2$ and $Y=\Hil X$ almost surely. \hfill$\blacksquare$
+
+\emph{Proof of Proposition~\ref{prop:validity}.} The cross-spectra are $\bm S_{YX}=-i\sgn(\omega)\bm S$, $\bm S_{XY}=\bm S_{YX}^H=i\sgn(\omega)\bm S$ and $\bm S_{YY}=\bm S+\bm\Sigma_\varepsilon$, which gives \eqref{eq:jointM}. The Kronecker product of the positive semi-definite matrices $\left[\begin{smallmatrix}1&i\sgn\omega\\-i\sgn\omega&1\end{smallmatrix}\right]$ (eigenvalues $0,2$) and $\bm S(\omega)$ is positive semi-definite, and adding $\diag(\bm 0,\bm\Sigma_\varepsilon)\succeq0$ preserves this. The kernel identity follows from Proposition~\ref{prop:structure} applied entrywise. For the sum, $d\Phi_Z=(1+\sgn\omega)\one^\top d\Phi_{\bm X}+i\one^\top d\Phi_{\bm\varepsilon}$, whose conditional mean given $X$ vanishes for $\omega<0$ and whose conditional variance density is $\one^\top\bm\Sigma_\varepsilon\one$. \emph{Matrix degree.} Replacing $-i\sgn(\omega)$ by $-i\sgn(\omega)\bm R(\omega)$ with $\bm R$ real, even and $\|\bm R(\omega)\|\le1$ in the sense $\bm S-\bm R\bm S\bm R^\top\succeq0$, and adding an independent term with spectral matrix $\bm S-\bm R\bm S\bm R^\top$ as in \eqref{eq:completion}, yields a valid construction by the same argument. \hfill$\blacksquare$
+
+\emph{Proof of Proposition~\ref{prop:decomp}.} The pair $(d\Phi_{\bm X},d\Phi_X)$ with $d\Phi_X=\one^\top d\Phi_{\bm X}$ has covariance densities $\bm S$, $\bm S\one$ and $s$. Gaussian projection gives \eqref{eq:wiener} and \eqref{eq:D}. If $\bm S=\bm v\bm v^H$ with $\bm v^H\one\neq0$, then $\bm S\one=\bm v(\bm v^H\one)$ and $s=|\bm v^H\one|^2$, so $\bm S\one\one^\top\bm S/s=\bm v\bm v^H=\bm S$ and $\bm D=\bm0$; if $\bm S=\bm0$ the claim is trivial. Conversely, $\bm D=\bm0$ means $\bm S=(\bm S\one)(\bm S\one)^H/s$, which has rank at most one. \hfill$\blacksquare$
+
+\emph{Proof of Corollary~\ref{cor:two}.} With $s=S_{11}+S_{22}+2\re S_{12}$ and $(\bm S\one)_1=S_{11}+S_{12}$,
+$D_{11}=S_{11}-|S_{11}+S_{12}|^2/s=(S_{11}S_{22}-|S_{12}|^2)/s=S_{11}S_{22}(1-\gamma^2)/s$, and $D_{22}=D_{11}$ by symmetry of the computation. \hfill$\blacksquare$
+
+\emph{Proof of Proposition~\ref{prop:total}.} From \eqref{eq:multi}, $d\Phi_{Z_m}=(1+\sgn\omega)d\Phi_{X_m}+i\,d\Phi_{\varepsilon_m}$. The two terms are independent and $\bm\varepsilon$ is independent of $X$, so the conditional mean is $(1+\sgn\omega)\E[d\Phi_{X_m}\mid X]$ and the conditional variance density is $(1+\sgn\omega)^2D_{mm}+(\Sigma_\varepsilon)_{mm}$ by Proposition~\ref{prop:decomp}. \hfill$\blacksquare$
+
+\bibliographystyle{IEEEtran}
+\bibliography{bib0}
+
+\end{document}

@@ -1,0 +1,28 @@
+{
+  "f<=0.5": {
+    "emd_err": NaN,
+    "gp_err": NaN,
+    "gp_sd": NaN,
+    "gp_cover": NaN
+  },
+  "0.5<f<0.8": {
+    "emd_err": NaN,
+    "gp_err": NaN,
+    "gp_sd": NaN,
+    "gp_cover": NaN
+  },
+  "f>=0.8": {
+    "emd_err": 1.000059339458533,
+    "gp_err": 0.02538974647334287,
+    "gp_sd": 0.03543392076195953,
+    "gp_cover": 1.0
+  },
+  "all": {
+    "emd_err": 1.000059339458533,
+    "gp_err": 0.02538974647334287,
+    "gp_sd": 0.03543392076195953,
+    "gp_cover": 1.0
+  },
+  "coverage_where_gp_err<0.2": 0.9838333333333333,
+  "corr_gp_sd_vs_gp_err": 0.7748422400670585
+}

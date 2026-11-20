@@ -1,0 +1,24 @@
+{
+  "gamma=0.0": {
+    "empirical_mse_interior": 0.23058308433998842,
+    "posterior_var_interior": 0.22607749969667976,
+    "theory_integrated_D11": 0.22607748009030348,
+    "prior_var_x1": 1.0
+  },
+  "gamma=0.6": {
+    "empirical_mse_interior": 0.10597880148509868,
+    "posterior_var_interior": 0.10630823714199886,
+    "theory_integrated_D11": 0.10630821708250796,
+    "prior_var_x1": 1.0
+  },
+  "gamma=0.95": {
+    "empirical_mse_interior": 0.014956293809120141,
+    "posterior_var_interior": 0.015058111998838756,
+    "theory_integrated_D11": 0.01505809155653587,
+    "prior_var_x1": 1.0
+  },
+  "misspecified_indep_prior_on_gamma=0.95_data": {
+    "empirical_mse_interior": 0.09138117490298231,
+    "posterior_var_interior": 0.22607749969667976
+  }
+}
