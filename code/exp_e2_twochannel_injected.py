@@ -15,7 +15,9 @@ between T and the leak in the ratio 1:LTR, LTR in {1, 4}. Methods (amplitude and
   bp       band-pass (alpha peak +/- 2.5 Hz) + Hilbert on C3*;
   reg      least-squares regression of C3* on O (lags -0.25..0.25 s, fitted on
            1-21 s), then band-pass + Hilbert on the residual;
-  emd      EMD on the segment, IMF with mean IF closest to the target (oracle choice).
+  emd      EMD on the segment, IMF with mean IF closest to the target (oracle choice);
+  memd     bivariate multivariate EMD (Rehman and Mandic) of (C3*, O), each channel
+           standardized, C3 mode with median IF closest to the target (oracle choice).
 """
 import json
 import sys
@@ -24,6 +26,8 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, hilbert
 from PyEMD import EMD
+
+from memd import memd
 
 sys.path.insert(0, str(Path(__file__).parent))
 from eeg_common import SUBJECTS, SEG, FS, SMModel, sample_xy, amp_if_from_draws
@@ -152,6 +156,15 @@ def run():
                     if best is None or d < best[0]:
                         best = (d, ea, ef)
                 row["emd_amp_err"], row["emd_if_err"] = metrics(best[1][I], best[2][I], a_t, f_t)
+                sc, so = cs.std(), os_.std()
+                mimfs, _ = memd(np.column_stack([cs / sc, os_ / so]))
+                best = None
+                for imf in mimfs:
+                    ea, ef = hilbert_amp_if(imf[:, 0] * sc)
+                    d = abs(np.median(ef[I]) - f0)
+                    if best is None or d < best[0]:
+                        best = (d, ea, ef)
+                row["memd_amp_err"], row["memd_if_err"] = metrics(best[1][I], best[2][I], a_t, f_t)
                 rows.append(row)
                 if example is None and ltr == 4.0 and subj == "S004" and k == 1:
                     example = dict(t=(np.arange(SEG)[I] / FS).tolist(), a=a_t.tolist(), f=f_t.tolist(),
@@ -164,10 +177,10 @@ def run():
             print(subj, "LTR", ltr, " ".join(
                 "%s %.2f/%.2f" % (mname, np.median([q[f"{mname}_amp_err"] for q in r]),
                                   np.median([q[f"{mname}_if_err"] for q in r]))
-                for mname in ("two", "twoC3only", "single", "bp", "reg", "emd")),
+                for mname in ("two", "twoC3only", "single", "bp", "reg", "emd", "memd")),
                 "cov two %.2f single %.2f" % (np.mean([q["two_amp_cov"] for q in r]), np.mean([q["single_amp_cov"] for q in r])),
                 flush=True)
-    methods = ("two", "twoC3only", "single", "bp", "reg", "emd")
+    methods = ("two", "twoC3only", "single", "bp", "reg", "emd", "memd")
     summ = {}
     for ltr in LTRS:
         r = [x_ for x_ in rows if x_["ltr"] == ltr]
@@ -182,7 +195,7 @@ def run():
                                 if_cov_mean=float(np.mean([q[f"{mname}_if_cov"] for q in r])),
                                 if_cov_median=float(np.median([q[f"{mname}_if_cov"] for q in r])),
                                 amp_relwidth_median=float(np.median([q[f"{mname}_amp_relwidth"] for q in r])))
-        for mname in ("single", "bp", "reg", "emd"):
+        for mname in ("single", "bp", "reg", "emd", "memd"):
             d[f"frac_two_better_amp_vs_{mname}"] = float(np.mean([q["two_amp_err"] < q[f"{mname}_amp_err"] for q in r]))
             d[f"frac_two_better_if_vs_{mname}"] = float(np.mean([q["two_if_err"] < q[f"{mname}_if_err"] for q in r]))
         summ[f"LTR_{ltr:g}"] = d

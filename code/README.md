@@ -28,9 +28,12 @@ From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 t
 - `plot_exp_d.py`: Fig. 5 from the results of D1 and D2.
 - `eeg_twochannel.py`: two-channel model (monopolar C3 and the occipital mean of O1, Oz, O2): mu and beta at C3, occipital alpha with a complex gain into C3, two background components with complex coherence between channels; multivariate Whittle fitting on the Welch cross-spectral matrix, exact joint posterior, multichannel ambiguity (Proposition 6, Corollary 3), epoch-level power of the mu component.
 - `exp_e1_twochannel_rest.py`: eyes-closed rest (R02), same hyperparameters conditioned on C3 alone or on C3 and O: held-out prediction, mu ambiguity, amplitude band width (Section VII-E). About 5 min.
-- `exp_e2_twochannel_injected.py`: known oscillation under real occipital alpha leakage, against the one-channel GP, band-pass and Hilbert, regression on O and EMD (Section VII-E). Needs the E1 summary. About 15 min.
+- `exp_e2_twochannel_injected.py`: known oscillation under real occipital alpha leakage, against the one-channel GP, band-pass and Hilbert, regression on O, EMD and multivariate EMD (Section VII-E). Needs the E1 summary. About 15 min.
 - `exp_e3_erd.py`: mu desynchronization during right-fist movement (R03), condition-level posterior of the power change, against band power on C3, after regression on O and on the Laplacian (Section VII-E). About 12 min.
 - `plot_exp_e.py`: Fig. 6 from the results of E1 to E3.
+- `memd.py`: multivariate EMD (Rehman and Mandic, 2010), used as a baseline in E2.
+- `eeg_multichannel.py`: P-channel model (C3, O and further references) with a Hermitian coefficient matrix per component; reduces to the two-channel model for P = 2.
+- `exp_e4_threechannel.py`: C3, occipital and frontal (Fp1, Fpz, Fp2) channels; posterior given subsets of channels with the same hyperparameters (Section VII-E, Table I). About 7 min.
 
 Each script writes a JSON summary with every number quoted in the paper, a `.npz` file with the raw results and the figure (PDF and PNG) to `results/`.
 
@@ -46,6 +49,7 @@ python plot_exp_d.py
 python exp_e1_twochannel_rest.py
 python exp_e2_twochannel_injected.py
 python exp_e3_erd.py
+python exp_e4_threechannel.py
 python plot_exp_e.py
 ```
 
