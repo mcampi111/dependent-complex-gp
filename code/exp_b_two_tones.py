@@ -3,6 +3,10 @@
 x(t) = cos(2 pi f1 t) + a cos(2 pi f f1 t + phi) + noise, over a grid of
 frequency ratios f in (0, 1) and amplitude ratios a.
   * EMD: first IMF taken as the estimate of the high-frequency tone.
+  * NLS: joint least-squares fit of two sinusoids with unknown frequencies
+    (variable projection: grid search over the frequency pair, then local
+    refinement), the correctly specified parametric model; 95% bands for the
+    high-frequency tone by the delta method.
   * GP: two spectral-mixture components with all hyperparameters (centres,
     widths, powers, noise) fitted by maximum marginal likelihood from
     several initialisations, independence prior. The posterior mean of the
@@ -106,11 +110,68 @@ def posterior_high(x, params):
     return mean, np.clip(var_post, 0, None)
 
 
+GRID = np.arange(0.002, 0.2, 0.5 / N)
+
+
+def _design(fa, fb, t):
+    return np.column_stack([np.cos(2 * np.pi * fa * t), np.sin(2 * np.pi * fa * t),
+                            np.cos(2 * np.pi * fb * t), np.sin(2 * np.pi * fb * t)])
+
+
+def _rss(fr, x, t):
+    A = _design(fr[0], fr[1], t)
+    c, *_ = np.linalg.lstsq(A, x, rcond=None)
+    r = x - A @ c
+    return r @ r
+
+
+def fit_nls(x):
+    """Two sinusoids with unknown frequencies; returns the high tone and its delta-method sd."""
+    t = np.arange(N)
+    C = np.cos(2 * np.pi * GRID[:, None] * t[None])
+    S = np.sin(2 * np.pi * GRID[:, None] * t[None])
+    best = []
+    for i in range(len(GRID)):
+        for j in range(i + 1, len(GRID)):
+            A = np.column_stack([C[i], S[i], C[j], S[j]])
+            G = A.T @ A
+            try:
+                c = np.linalg.solve(G, A.T @ x)
+            except np.linalg.LinAlgError:
+                continue
+            best.append((x @ x - c @ (A.T @ x), GRID[i], GRID[j]))
+    best.sort()
+    # refine the best pairs and add starts that split the main peak (close tones)
+    P = np.abs(np.fft.rfft(x * np.hanning(N), n=8 * N)) ** 2
+    fp = np.fft.rfftfreq(8 * N)[np.argmax(P)]
+    starts = [(b[1], b[2]) for b in best[:5]] + [(fp - d / N, fp + d / N) for d in (0.1, 0.25, 0.5)]
+    sol = None
+    for st in starts:
+        r = minimize(_rss, np.array(st), args=(x, t), method="Nelder-Mead",
+                     options={"xatol": 1e-7, "fatol": 1e-10, "maxiter": 2000})
+        if sol is None or r.fun < sol.fun:
+            sol = r
+    fa, fb = sorted(sol.x)
+    A = _design(fa, fb, t)
+    c, *_ = np.linalg.lstsq(A, x, rcond=None)
+    resid = x - A @ c
+    s2 = resid @ resid / (N - 6)
+    # Jacobian of the full model in (fa, fb, c1..c4); high tone = columns 2, 3 at fb
+    da = 2 * np.pi * t * (-c[0] * np.sin(2 * np.pi * fa * t) + c[1] * np.cos(2 * np.pi * fa * t))
+    db = 2 * np.pi * t * (-c[2] * np.sin(2 * np.pi * fb * t) + c[3] * np.cos(2 * np.pi * fb * t))
+    J = np.column_stack([da, db, A])
+    cov = s2 * np.linalg.pinv(J.T @ J)
+    high = A[:, 2:] @ c[2:]
+    g = np.column_stack([np.zeros(N), db, np.zeros((N, 2)), A[:, 2:]])
+    var = np.einsum("ij,jk,ik->i", g, cov, g)
+    return high, np.sqrt(np.clip(var, 0, None)), (fa, fb)
+
+
 def run():
     rng = np.random.default_rng(7)
     t = np.arange(N)
     res = {k: np.zeros((len(LOG_AMPS), len(RATIOS))) for k in
-           ["emd_err", "gp_err", "gp_sd", "gp_cover"]}
+           ["emd_err", "gp_err", "gp_sd", "gp_cover", "nls_err", "nls_sd", "nls_cover"]}
     t0 = time.time()
     for i, la in enumerate(LOG_AMPS):
         a = 10 ** la
@@ -130,6 +191,11 @@ def run():
             res["gp_err"][i, j] = np.sqrt((e ** 2).mean()) / rms
             res["gp_sd"][i, j] = np.sqrt((sd ** 2).mean()) / rms
             res["gp_cover"][i, j] = float((np.abs(e) <= 1.96 * sd).mean())
+            high, hsd, _ = fit_nls(x)
+            e = (high - c1)[INTERIOR]
+            res["nls_err"][i, j] = np.sqrt((e ** 2).mean()) / rms
+            res["nls_sd"][i, j] = np.sqrt((hsd[INTERIOR] ** 2).mean()) / rms
+            res["nls_cover"][i, j] = float((np.abs(e) <= 1.96 * hsd[INTERIOR]).mean())
         print(f"row {i + 1}/{len(LOG_AMPS)} done, {time.time() - t0:.0f}s", flush=True)
     np.savez(OUT / f"exp_b_results{TAG}.npz", ratios=RATIOS, log_amps=LOG_AMPS, **res)
 

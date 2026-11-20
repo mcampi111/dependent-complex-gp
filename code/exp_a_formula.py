@@ -30,8 +30,8 @@ s1 = gauss_bump(0.10, 0.015, 1.0)
 s2 = gauss_bump(0.13, 0.015, 1.0)
 
 
-def spec_matrix(gamma):
-    c = cross_spectrum(s1, s2, gamma, THETA)
+def spec_matrix(gamma, theta=THETA):
+    c = cross_spectrum(s1, s2, gamma, theta)
     return np.array([[s1, c], [np.conj(c), s2]])
 
 
@@ -82,6 +82,20 @@ def run():
                 "empirical_mse_interior": float((err_mis[INTERIOR] ** 2).mean()),
                 "posterior_var_interior": float(var_mis[INTERIOR].mean()),
             }
+    # anti-phase coupling: the components cancel in the sum, and dependence
+    # increases the ambiguity above its value under independence
+    rng2 = np.random.default_rng(20261121)
+    S = spec_matrix(0.6, np.pi)
+    comps = sample_components(S, N, rng2, R)
+    x = comps[0] + comps[1] + np.sqrt(NOISE) * rng2.standard_normal((N, R))
+    mean, var = posterior_x1(S, x)
+    err = comps[0] - mean
+    summary["gamma=0.6,theta=pi"] = {
+        "empirical_mse_interior": float((err[INTERIOR] ** 2).mean()),
+        "posterior_var_interior": float(var[INTERIOR].mean()),
+        "theory_integrated_D11": float(theory_D11(S, NOISE).sum() * DW),
+        "prior_var_x1": 1.0,
+    }
     (OUT / "exp_a_summary.json").write_text(json.dumps(summary, indent=2))
 
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6))

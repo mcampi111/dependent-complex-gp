@@ -20,7 +20,8 @@ From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 t
 
 - `cgp_core.py`: kernels from cross-spectra, Hilbert transforms of kernels, posterior of components and of their quadrature completions, posterior samples of the instantaneous amplitude.
 - `exp_a_formula.py`: decomposition ambiguity, theory against simulation (Section VII-A, Fig. 1). About 10 s.
-- `exp_b_two_tones.py`: two tones against EMD (Section VII-B, Fig. 2). About 20 min. Run with argument `fine` for the grid near the resolution limit (about 15 min), then `plot_exp_b_fine.py` for Fig. 3.
+- `exp_b_two_tones.py`: two tones against EMD and against a joint least-squares fit of two sinusoids with unknown frequencies (Section VII-B, Fig. 2). About 25 min. Run with argument `fine` for the grid near the resolution limit (about 20 min), then `plot_exp_b_fine.py` for Fig. 3.
+- `exp_b_modulated.py`: the same comparison with amplitude- and frequency-modulated tones, where the sinusoidal model is misspecified (Section VII-B). About 10 min.
 - `exp_c_bedrosian.py`: Bedrosian violations and the quadrature residual (Section VII-C, Fig. 4). About 10 min.
 - `eeg_common.py`: EEG loading (C3 Laplacian), spectral-mixture model with Whittle hyperparameter fitting, posterior of components.
 - `exp_d1_eeg_real.py`: resting EEG, held-out predictive check and mu decomposition ambiguity (Section VII-D). About 1 min.
@@ -41,6 +42,7 @@ Each script writes a JSON summary with every number quoted in the paper, a `.npz
 python exp_a_formula.py
 python exp_b_two_tones.py
 python exp_b_two_tones.py fine
+python exp_b_modulated.py
 python plot_exp_b_fine.py
 python exp_c_bedrosian.py
 python exp_d1_eeg_real.py

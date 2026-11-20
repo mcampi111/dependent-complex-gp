@@ -20,5 +20,11 @@
   "misspecified_indep_prior_on_gamma=0.95_data": {
     "empirical_mse_interior": 0.09138117490298231,
     "posterior_var_interior": 0.22607749969667976
+  },
+  "gamma=0.6,theta=pi": {
+    "empirical_mse_interior": 0.2953675464228378,
+    "posterior_var_interior": 0.2959785623344224,
+    "theory_integrated_D11": 0.2959773814820648,
+    "prior_var_x1": 1.0
   }
 }
