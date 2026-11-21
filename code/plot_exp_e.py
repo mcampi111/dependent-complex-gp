@@ -89,7 +89,7 @@ for k, (name, col, dx, lab) in enumerate([("two", "#1b6ca8", -0.15, "GP, C3 and 
                                          ("twoC3only", "#d1495b", 0.15, "GP, C3 only")]):
     est = np.array([e3[s][name]["ERD"]["est"] for s in subs])
     ci = np.array([e3[s][name]["ERD"]["ci"] for s in subs])
-    ci = np.clip(ci, -1.0, 1.5)
+    ci = np.clip(ci, -1.0, 1.1)
     ax.errorbar(x + dx, 100 * est, yerr=100 * np.abs(ci.T - est), fmt="o", ms=2.5, lw=0.8,
                 color=col, label=lab, capsize=0)
 ax.scatter(x, [100 * e3[s]["lap"]["ERD"]["est"] for s in subs], marker="x", s=12, color="k",
@@ -97,7 +97,7 @@ ax.scatter(x, [100 * e3[s]["lap"]["ERD"]["est"] for s in subs], marker="x", s=12
 ax.scatter(x, [100 * e3[s]["bp"]["ERD"]["est"] for s in subs], marker="_", s=30, color="0.4",
            label="band-pass, C3", zorder=3)
 ax.axhline(0, color="k", lw=0.5)
-ax.set_ylim(-105, 240)
+ax.set_ylim(-105, 160)
 ax.set_xticks(x)
 ax.set_xticklabels([str(int(s[1:])) for s in subs], fontsize=5.5)
 ax.set_xlabel("subject")

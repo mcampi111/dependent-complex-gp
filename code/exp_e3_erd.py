@@ -1,4 +1,4 @@
-"""Experiment E3: mu desynchronization during real hand movement (run R03).
+"""Experiment E3: mu desynchronization during real hand movement (runs R03, R07, R11).
 
 R03 alternates rest (T0) with left-fist (T1) and right-fist (T2) movement, about
 4.1 s each. Right-hand movement should lower the mu power over the left
@@ -40,6 +40,8 @@ EDGE, NDRAW, NBOOT = 40, 200, 2000
 # a 4 s epoch resolves 0.25 Hz; a narrower mu line would carry less than one degree
 # of freedom per epoch about its power, so the mu width is bounded below at 0.5 Hz
 MU_BOUNDS = (7.0, 13.5, 0.5, 1.5)
+# the real-fist task is repeated in runs 3, 7 and 11; all three are pooled
+RUNS = ("R03", "R07", "R11")
 
 
 def bp_amp(x, lo=8.0, hi=13.0):
@@ -72,35 +74,39 @@ def run():
     rng = np.random.default_rng(11)
     out = {}
     for subj in SUBJECTS:
-        xc, xo, ann = load_pair(subj, "R03")
-        xl, _, _ = load_pair(subj, "R03", c3="laplacian")
-        # hyperparameters describe rest: Whittle on the concatenated T0 epochs
-        rest = [slice(int(round(on * FS)), int(round(on * FS)) + SEG) for on, d in zip(ann.onset, ann.description)
-                if d == "T0" and int(round(on * FS)) + SEG <= len(xc)]
-        xc_r = np.concatenate([xc[r] - xc[r].mean() for r in rest])
-        xo_r = np.concatenate([xo[r] - xo[r].mean() for r in rest])
-        m = TwoChannelModel(mu_bounds=MU_BOUNDS).fit_whittle(xc_r, xo_r, rng=np.random.default_rng(0))
-        Lm = lagmat(xo, NLAG)
-        coef, *_ = np.linalg.lstsq(Lm, xc, rcond=None)
-        a_bp, a_reg, a_lap = bp_amp(xc), bp_amp(xc - Lm @ coef), bp_amp(xl)
+        runs = [load_pair(subj, r) + (load_pair(subj, r, c3="laplacian")[0],) for r in RUNS]
+        # hyperparameters describe rest: Whittle on the T0 blocks of all runs, concatenated
+        xc_r, xo_r = [], []
+        for xc, xo, ann, _ in runs:
+            for on, d in zip(ann.onset, ann.description):
+                i0 = int(round(on * FS))
+                if d == "T0" and i0 + SEG <= len(xc):
+                    xc_r.append(xc[i0:i0 + SEG] - xc[i0:i0 + SEG].mean())
+                    xo_r.append(xo[i0:i0 + SEG] - xo[i0:i0 + SEG].mean())
+        m = TwoChannelModel(mu_bounds=MU_BOUNDS).fit_whittle(np.concatenate(xc_r), np.concatenate(xo_r),
+                                                             rng=np.random.default_rng(0))
         I = slice(EDGE, SEG - EDGE)
         cls, ll = [], {"two": [], "twoC3only": []}
         pt = {k: [] for k in ("two_path", "bp", "reg", "lap")}
-        for on, desc in zip(ann.onset, ann.description):
-            i0 = int(round(on * FS))
-            if i0 + SEG > len(xc):
-                continue
-            sl = slice(i0, i0 + SEG)
-            c, o = xc[sl] - xc[sl].mean(), xo[sl] - xo[sl].mean()
-            cls.append(desc)
-            for name, use_o in (("two", True), ("twoC3only", False)):
-                grid, l_ = m.mu_logscale(c, o, use_o=use_o)
-                ll[name].append(l_)
-            m.posterior(c, o, np.arange(SEG), use_o=True)
-            amp, _ = amp_if_from_draws(sample_xy(*m.mu_xy(), NDRAW, rng))
-            pt["two_path"].append(float(np.median((amp[I] ** 2).mean(axis=0))))
-            for name, a in (("bp", a_bp), ("reg", a_reg), ("lap", a_lap)):
-                pt[name].append(float((a[sl][I] ** 2).mean()))
+        for xc, xo, ann, xl in runs:
+            Lm = lagmat(xo, NLAG)
+            coef, *_ = np.linalg.lstsq(Lm, xc, rcond=None)          # regression on O, per run
+            a_bp, a_reg, a_lap = bp_amp(xc), bp_amp(xc - Lm @ coef), bp_amp(xl)
+            for on, desc in zip(ann.onset, ann.description):
+                i0 = int(round(on * FS))
+                if i0 + SEG > len(xc):
+                    continue
+                sl = slice(i0, i0 + SEG)
+                c, o = xc[sl] - xc[sl].mean(), xo[sl] - xo[sl].mean()
+                cls.append(desc)
+                for name, use_o in (("two", True), ("twoC3only", False)):
+                    grid, l_ = m.mu_logscale(c, o, use_o=use_o)
+                    ll[name].append(l_)
+                m.posterior(c, o, np.arange(SEG), use_o=True)
+                amp, _ = amp_if_from_draws(sample_xy(*m.mu_xy(), NDRAW, rng))
+                pt["two_path"].append(float(np.median((amp[I] ** 2).mean(axis=0))))
+                for name, a in (("bp", a_bp), ("reg", a_reg), ("lap", a_lap)):
+                    pt[name].append(float((a[sl][I] ** 2).mean()))
         cls = np.array(cls)
         res = dict(n_T0=int((cls == "T0").sum()), n_T1=int((cls == "T1").sum()),
                    n_T2=int((cls == "T2").sum()), fit=m.summary())
