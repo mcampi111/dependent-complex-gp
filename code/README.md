@@ -32,6 +32,9 @@ From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 t
 - `exp_e1_twochannel_rest.py`: eyes-closed rest (R02), same hyperparameters conditioned on C3 alone or on C3 and O: held-out prediction, mu ambiguity, amplitude band width (Section VII-E). About 5 min.
 - `exp_e2_twochannel_injected.py`: known oscillation under real occipital alpha leakage, against the one-channel GP, band-pass and Hilbert, regression on O, EMD and multivariate EMD (Section VII-E). Needs the E1 summary. About 15 min.
 - `exp_e3_erd.py`: mu desynchronization during right-fist movement (runs R03, R07 and R11 pooled), condition-level posterior of the power change, against band power on C3, after regression on O and on the Laplacian (Section VII-E). About 100 min.
+- `exp_e2_robust.py`: E2 at leakage 1:4 with the reference assumptions broken, target leaking into O and target coupled to the alpha rhythm (Section VII-E). About 40 min.
+- `exp_e3_bootstrap.py`: iid and moving-block bootstrap of the ERD and lag-1 dependence of per-block power, from the block likelihoods saved by `exp_e3_erd.py` (Section VII-E). Seconds.
+- `mc_standard_errors.py`: Monte Carlo standard errors of the coverage figures of B, C and E2. Seconds.
 - `plot_exp_e.py`: Fig. 6 from the results of E1 to E3.
 - `memd.py`: multivariate EMD (Rehman and Mandic, 2010), used as a baseline in E2.
 - `eeg_multichannel.py`: P-channel model (C3, O and further references) with a Hermitian coefficient matrix per component; reduces to the two-channel model for P = 2.
@@ -53,6 +56,9 @@ python plot_exp_d.py
 python exp_e1_twochannel_rest.py
 python exp_e2_twochannel_injected.py
 python exp_e3_erd.py
+python exp_e3_bootstrap.py
+python exp_e2_robust.py
+python mc_standard_errors.py
 python exp_e4_threechannel.py
 python plot_exp_e.py
 ```

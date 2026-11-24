@@ -88,7 +88,8 @@ def run():
         I = slice(EDGE, SEG - EDGE)
         cls, ll = [], {"two": [], "twoC3only": []}
         pt = {k: [] for k in ("two_path", "bp", "reg", "lap")}
-        for xc, xo, ann, xl in runs:
+        runid, onsets = [], []
+        for ri, (xc, xo, ann, xl) in enumerate(runs):
             Lm = lagmat(xo, NLAG)
             coef, *_ = np.linalg.lstsq(Lm, xc, rcond=None)          # regression on O, per run
             a_bp, a_reg, a_lap = bp_amp(xc), bp_amp(xc - Lm @ coef), bp_amp(xl)
@@ -99,6 +100,8 @@ def run():
                 sl = slice(i0, i0 + SEG)
                 c, o = xc[sl] - xc[sl].mean(), xo[sl] - xo[sl].mean()
                 cls.append(desc)
+                runid.append(ri)
+                onsets.append(float(on))
                 for name, use_o in (("two", True), ("twoC3only", False)):
                     grid, l_ = m.mu_logscale(c, o, use_o=use_o)
                     ll[name].append(l_)
@@ -108,6 +111,8 @@ def run():
                 for name, a in (("bp", a_bp), ("reg", a_reg), ("lap", a_lap)):
                     pt[name].append(float((a[sl][I] ** 2).mean()))
         cls = np.array(cls)
+        np.savez(OUT / f"exp_e3_blocks_{subj}.npz", grid=grid, cls=cls, run=np.array(runid), onset=np.array(onsets),
+                 ll_two=np.array(ll["two"]), ll_c3=np.array(ll["twoC3only"]))
         res = dict(n_T0=int((cls == "T0").sum()), n_T1=int((cls == "T1").sum()),
                    n_T2=int((cls == "T2").sum()), fit=m.summary())
         for name in ("two", "twoC3only"):
