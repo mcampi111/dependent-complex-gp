@@ -6,10 +6,10 @@ Experiments A to C use synthetic signals. Experiments D (one electrode) and E (t
 
 ## Requirements
 
-Python 3.10 or later with `numpy`, `scipy`, `matplotlib`, `EMD-signal` (imported as `PyEMD`) and `mne`:
+Python 3.10 or later with `numpy`, `scipy`, `matplotlib`, `EMD-signal` (imported as `PyEMD`), `mne` and `ssqueezepy`:
 
 ```
-pip install numpy scipy matplotlib EMD-signal mne
+pip install numpy scipy matplotlib EMD-signal mne ssqueezepy
 ```
 
 ## EEG data
@@ -34,6 +34,10 @@ From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 t
 - `exp_e3_erd.py`: mu desynchronization during right-fist movement (runs R03, R07 and R11 pooled), condition-level posterior of the power change, against band power on C3, after regression on O and on the Laplacian (Section VII-E). About 100 min.
 - `exp_e2_robust.py`: E2 at leakage 1:4 with the reference assumptions broken, target leaking into O and target coupled to the alpha rhythm (Section VII-E). About 40 min.
 - `exp_e3_bootstrap.py`: iid and moving-block bootstrap of the ERD and lag-1 dependence of per-block power, from the block likelihoods saved by `exp_e3_erd.py` (Section VII-E). Seconds.
+- `baselines.py`: synchrosqueezing (ssqueezepy) and the probabilistic filter bank of Turner and Sahani (2014).
+- `exp_g_baselines.py B|C|E2`: SST and PFB on the realisations of Experiments B, C and E2, replaying their random streams (Supplementary S1). B about 20 min, C 5 min, E2 50 min.
+- `exp_h_sensitivity.py E2|ERD`: alternative mu priors for E2 and the ERD, and propagation of hyperparameter uncertainty in the ERD by per-run refits (Supplementary S2, S3). E2 about 25 min, ERD about 3 h.
+- `make_supplement.py`: writes `paper/supplementary.tex` from the stored results.
 - `mc_standard_errors.py`: Monte Carlo standard errors of the coverage figures of B, C and E2. Seconds.
 - `plot_exp_e.py`: Fig. 6 from the results of E1 to E3.
 - `memd.py`: multivariate EMD (Rehman and Mandic, 2010), used as a baseline in E2.
@@ -59,6 +63,9 @@ python exp_e3_erd.py
 python exp_e3_bootstrap.py
 python exp_e2_robust.py
 python mc_standard_errors.py
+python exp_g_baselines.py B; python exp_g_baselines.py C; python exp_g_baselines.py E2
+python exp_h_sensitivity.py E2; python exp_h_sensitivity.py ERD
+python make_supplement.py
 python exp_e4_threechannel.py
 python plot_exp_e.py
 ```
