@@ -119,16 +119,17 @@ S.append(wide_table("ERD with hyperparameters fitted on each run separately, and
 
 # ------------------------------------------------------------------ S4
 rb = J("exp_e2_robust_summary.json")
+rb.update(J("exp_e2_robust_summary_colored.json"))
 rows = []
 for k, lab in (("leak_into_O_0.1", "target in $O$, $\\delta=0.1$"), ("leak_into_O_0.3", "target in $O$, $\\delta=0.3$"),
-               ("coupled_0.3", "target coupled to alpha, $0.3$")):
+               ("coupled_0.3", "target coupled to alpha, $0.3$"), ("colored_noise_0.2", "pink sensor noise, $0.2$")):
     v = rb[k]
     rows.append([lab, f3(v["two"]["amp_err_median"]), f3(v["two"]["if_err_median"]),
                  f"{f2(v['two']['amp_cov_mean'])} ({f2(v['two']['amp_cov_se_subjects'])})",
                  f3(v["reg"]["amp_err_median"]), f3(v["reg"]["if_err_median"]), f3(v["single"]["amp_err_median"]),
                  pct(v["frac_two_better_amp_vs_reg"])])
 S.append(r"""\section{Robustness to the reference-channel assumptions}
-Experiment E2 assumes that the mu component is absent from $O$ and independent of the other components. We break each assumption at leakage ratio $1{:}4$: the reference becomes $O+\delta T$, or the target becomes $\sqrt{1-c^2}\,T+c\,A_O$ with $A_O$ the alpha-band part of $O$ rescaled to the power of $T$, the ground truth being the analytic signal of the new target. The hyperparameters are refitted in each condition.
+Experiment E2 assumes that the mu component is absent from $O$ and independent of the other components. We break each assumption at leakage ratio $1{:}4$: the reference becomes $O+\delta T$, or the target becomes $\sqrt{1-c^2}\,T+c\,A_O$ with $A_O$ the alpha-band part of $O$ rescaled to the power of $T$, the ground truth being the analytic signal of the new target. Finally, independent $1/f$ sensor noise with $20\%$ of the variance of each channel is added to $C_3^*$ and to $O$, while the model keeps white sensor noise. The hyperparameters are refitted in each condition.
 """)
 S.append(wide_table("Experiment E2 at $1{:}4$ with the reference assumptions broken: median amplitude and frequency (Hz) errors and mean amplitude coverage (standard error over subjects) of the two-channel GP, errors of regression on $O$ and of the one-channel GP, and share of segments where the two-channel GP beats regression on amplitude.",
                     "tab:robust", ["condition", "amp.\\ GP", "freq.\\ GP", "cov.\\ GP", "amp.\\ reg.", "freq.\\ reg.", "amp.\\ 1-ch.", "GP$<$reg."], rows, "lccccccc"))
@@ -160,7 +161,7 @@ for m, lab in (("two", "two-channel GP"), ("twoC3only", "same prior, C3 only"), 
         v = mc[f"E2_{m}_ltr{l}"]
         rows.append([f"E2, {lab}, $1{{:}}{l[0]}$", f"{v[0]:.3f}", f"{v[1]:.3f}", str(v[2])])
 S.append(r"""\section{Monte Carlo standard errors of the coverage figures}
-Table~\ref{tab:mc} gives the mean coverage of the 95\% bands reported in the main text with its Monte Carlo standard error. In Experiment B the unit is a cell of the grid (one realisation each), in C a realisation, and in E2 a subject (mean over its eight segments).
+Table~\ref{tab:mc} gives the mean coverage of the 95\% bands reported in the main text with its Monte Carlo standard error. In Experiment B the unit is a cell of the grid (one realisation each), in C a realisation, and in E2 a subject (mean over its eight segments). Coverage within one realisation is a mean over dependent time samples; the standard errors are therefore computed over the independent units, not over samples. Median band widths are reported with each experiment in the main text and in Tables S1 to S3.
 """)
 S.append(table("Mean coverage, Monte Carlo standard error and number of independent units.", "tab:mc",
                ["experiment", "coverage", "s.e.", "$n$"], rows, "lccc"))

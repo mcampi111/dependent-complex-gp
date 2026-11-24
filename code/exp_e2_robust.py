@@ -8,7 +8,12 @@ violate each assumption in turn:
   coupled       the target is made partly coherent with the occipital alpha:
                 T' = sqrt(1 - rho^2) T + rho a_T * A_n, rho = 0.3, where A_n is the
                 real occipital signal band-passed around its alpha peak and scaled
-                to the power of T; the truth is the analytic signal of T'.
+                to the power of T; the truth is the analytic signal of T';
+  colored_noise independent 1/f (pink) sensor noise added to C3* and to O, each with
+                variance equal to a fraction par of the channel variance, par = 0.2,
+                while the model keeps white sensor noise.
+Usage: python exp_e2_robust.py            (the three original conditions)
+       python exp_e2_robust.py colored    (colored sensor noise, separate output files)
 Methods: two-channel GP (hyperparameters by Whittle on 1-21 s), regression on the
 reference then band-pass and Hilbert, and the one-channel GP (unaffected by O).
 Eight 4 s segments per subject from 21 s.
@@ -28,7 +33,17 @@ from exp_e2_twochannel_injected import (injected, bandpass, lagmat, hilbert_amp_
 
 OUT = Path(__file__).parent / "results"
 LTR = 4.0
-CONDITIONS = [("leak_into_O", 0.1), ("leak_into_O", 0.3), ("coupled", 0.3)]
+COLORED = len(sys.argv) > 1 and sys.argv[1] == "colored"
+CONDITIONS = [("colored_noise", 0.2)] if COLORED else [("leak_into_O", 0.1), ("leak_into_O", 0.3), ("coupled", 0.3)]
+TAG = "_colored" if COLORED else ""
+
+
+def pink(n, rng):
+    f = np.fft.rfftfreq(n)
+    amp = np.zeros_like(f)
+    amp[1:] = 1 / np.sqrt(f[1:])
+    z = np.fft.irfft(amp * (rng.standard_normal(len(f)) + 1j * rng.standard_normal(len(f))), n)
+    return z / z.std()
 
 
 def run():
@@ -53,6 +68,9 @@ def run():
             if kind == "leak_into_O":
                 T, a, finst = T0, a0, finst0
                 o = xo + par * T
+            elif kind == "colored_noise":
+                T, a, finst = T0, a0, finst0
+                o = xo + np.sqrt(par) * xo.std() * pink(n, rng)
             else:
                 An = bandpass(xo, max(f_alpha - 1.0, 6.0), f_alpha + 1.0)
                 An = An * T0.std() / An.std()
@@ -62,6 +80,8 @@ def run():
                 finst = np.gradient(np.unwrap(np.angle(an))) * FS / (2 * np.pi)
                 o = xo
             x = T + c * leak_unit + eta
+            if kind == "colored_noise":
+                x = x + np.sqrt(par) * x.std() * pink(n, rng)
             tr = slice(int(TRAIN[0] * FS), int(TRAIN[1] * FS))
             two = TwoChannelModel().fit_whittle(x[tr], o[tr], rng=np.random.default_rng(0))
             single = SMModel(["background", "mu", "beta"]).fit_whittle(x[tr], rng=np.random.default_rng(0))
@@ -105,8 +125,8 @@ def run():
             d[m]["amp_cov_se_subjects"] = float(cov.std(ddof=1) / np.sqrt(len(cov)))
         d["frac_two_better_amp_vs_reg"] = float(np.mean([q["two_amp_err"] < q["reg_amp_err"] for q in r]))
         summ[f"{kind}_{par}"] = d
-    json.dump(rows, open(OUT / "exp_e2_robust_rows.json", "w"), indent=1)
-    json.dump(summ, open(OUT / "exp_e2_robust_summary.json", "w"), indent=2)
+    json.dump(rows, open(OUT / f"exp_e2_robust_rows{TAG}.json", "w"), indent=1)
+    json.dump(summ, open(OUT / f"exp_e2_robust_summary{TAG}.json", "w"), indent=2)
     print(json.dumps(summ, indent=2))
 
 

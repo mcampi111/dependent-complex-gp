@@ -1,0 +1,21 @@
+{
+  "colored_noise_0.2": {
+    "two": {
+      "amp_err_median": 0.18706818598334057,
+      "if_err_median": 0.057264588420437246,
+      "amp_cov_mean": 0.9605208333333334,
+      "amp_cov_se_subjects": 0.010431355384336255
+    },
+    "single": {
+      "amp_err_median": 0.9298786016028199,
+      "if_err_median": 0.38273014046735443,
+      "amp_cov_mean": 0.6583854166666667,
+      "amp_cov_se_subjects": 0.05739261151221582
+    },
+    "reg": {
+      "amp_err_median": 0.3925982646462334,
+      "if_err_median": 0.407779017814216
+    },
+    "frac_two_better_amp_vs_reg": 0.9875
+  }
+}
