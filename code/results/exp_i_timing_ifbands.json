@@ -1,0 +1,16 @@
+{
+ "fit_s_median": 7.299464419499996,
+ "post_two_s_median": 1.024348258499998,
+ "post_one_s_median": 0.29719969950000547,
+ "if_width_ratio_lowdecile_median": 1.4512985555654079,
+ "if_width_ratio_range": [
+  1.125812752327926,
+  2.18015093732556
+ ],
+ "if_width_lowdecile_hz_median": 0.41346291202497776,
+ "if_width_rest_hz_median": 0.26051139532146816,
+ "spearman_width_amp_median": -0.8923726974426638,
+ "frac_segments_negative_rho": 1.0,
+ "n_segments": 80,
+ "cpu": "single core"
+}

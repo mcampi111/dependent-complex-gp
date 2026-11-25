@@ -37,6 +37,7 @@ From https://physionet.org/content/eegmmidb/1.0.0/ download, for subjects S001 t
 - `baselines.py`: synchrosqueezing (ssqueezepy) and the probabilistic filter bank of Turner and Sahani (2014).
 - `exp_g_baselines.py B|C|E2`: SST and PFB on the realisations of Experiments B, C and E2, replaying their random streams (Supplementary S1). B about 20 min, C 5 min, E2 50 min.
 - `exp_h_sensitivity.py E2|ERD`: alternative mu priors for E2 and the ERD, and propagation of hyperparameter uncertainty in the ERD by per-run refits (Supplementary S2, S3). E2 about 25 min, ERD about 3 h.
+- `exp_i_timing_ifbands.py`: wall-clock costs of fit and posterior, and width of instantaneous-frequency bands against amplitude in E2 (Section VII-E). About 15 min.
 - `make_supplement.py`: writes `paper/supplementary.tex` from the stored results.
 - `mc_standard_errors.py`: Monte Carlo standard errors of the coverage figures of B, C and E2. Seconds.
 - `plot_exp_e.py`: Fig. 6 from the results of E1 to E3.
