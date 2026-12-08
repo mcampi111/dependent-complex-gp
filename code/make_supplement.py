@@ -38,7 +38,7 @@ S.append(r"""\documentclass[journal]{IEEEtran}
 \newcommand{\sgn}{\operatorname{sgn}}
 \begin{document}
 \title{Supplementary Material for ``Mode Mixing as Posterior Uncertainty: Dependent Complex Gaussian Processes for Instantaneous Amplitude and Frequency''}
-\author{Marta~Campi, Isaiah~T.~Katz, Dorota~Toczydlowska, and~Gareth~W.~Peters}
+\author{Marta~Campi, Dorota~Toczydlowska, Isaiah~T.~Katz, and~Gareth~W.~Peters}
 \maketitle
 
 This document reports the additional analyses referred to in the main text as Sections S1 to S6. Every number is produced by the scripts of the repository \url{https://github.com/mcampi111/dependent-complex-gp} (files \texttt{exp\_g\_baselines.py}, \texttt{exp\_h\_sensitivity.py}, \texttt{exp\_e2\_robust.py}, \texttt{exp\_e3\_bootstrap.py} and \texttt{mc\_standard\_errors.py}). The random streams of the main experiments are replayed, so the baselines are evaluated on exactly the realisations behind the results of the main text.

@@ -34,12 +34,13 @@
 \title{Mode Mixing as Posterior Uncertainty: Dependent Complex Gaussian Processes for Instantaneous Amplitude and Frequency}
 
 \author{Marta~Campi,
-        Isaiah~T.~Katz,
         Dorota~Toczydlowska,
+        Isaiah~T.~Katz,
         and~Gareth~W.~Peters%
 \thanks{M. Campi is with the Deep Hearing Lab, University of Zurich and University Hospital Zurich, Zurich, Switzerland, and with Institut Pasteur, Universit\'e Paris Cit\'e, Inserm, Institut de l'Audition, IHU reConnect, F-75012 Paris, France (e-mail: marta.campi@uzh.ch).}%
 \thanks{I. T. Katz and G. W. Peters are with the Department of Statistics and Applied Probability, University of California Santa Barbara, Santa Barbara, CA 93106, USA (e-mail: isaiahkatz@ucsb.edu; garethpeters@ucsb.edu).}%
-\thanks{D. Toczydlowska is with NVIDIA, Warsaw, Poland (e-mail: dtoczydlowska@gmail.com).}}
+\thanks{D. Toczydlowska is with NVIDIA, Warsaw, Poland (e-mail: dtoczydlowska@gmail.com).}%
+\thanks{Code and results: \url{https://github.com/mcampi111/dependent-complex-gp}.}}
 
 \markboth{IEEE Transactions on Signal Processing}%
 {Campi \MakeLowercase{\textit{et al.}}: Mode Mixing as Posterior Uncertainty}
@@ -436,7 +437,7 @@ $D_{11}=S_{11}-|S_{11}+S_{12}|^2/s=(S_{11}S_{22}-|S_{12}|^2)/s=S_{11}S_{22}(1-\g
 \emph{Proof of Proposition~\ref{prop:total}.} From \eqref{eq:multi}, $d\Phi_{Z_m}=(1+\sgn\omega)d\Phi_{X_m}+i\,d\Phi_{\varepsilon_m}$. The two terms are independent and $\bm\varepsilon$ is independent of $X$, so the conditional mean is $(1+\sgn\omega)\E[d\Phi_{X_m}\mid X]$ and the conditional variance density is $(1+\sgn\omega)^2D_{mm}+(\Sigma_\varepsilon)_{mm}$ by Proposition~\ref{prop:decomp}. \hfill$\blacksquare$
 
 \section*{Author Contributions}
-\textbf{M. Campi:} conceptualization, data curation, formal analysis, funding acquisition, investigation, methodology, resources, software, validation, visualization, writing (original draft), writing (review and editing). \textbf{I. T. Katz:} formal analysis, methodology, writing (original draft), writing (review and editing). \textbf{D. Toczydlowska:} conceptualization, writing (review and editing). \textbf{G. W. Peters:} conceptualization, formal analysis, funding acquisition, methodology, project administration, resources, supervision, validation, writing (original draft), writing (review and editing).
+\textbf{M. Campi:} conceptualization, data curation, formal analysis, funding acquisition, investigation, methodology, resources, software, validation, visualization, writing (original draft), writing (review and editing). \textbf{D. Toczydlowska:} conceptualization, investigation, methodology, software, validation, writing (review and editing). \textbf{I. T. Katz:} formal analysis, writing (review and editing). \textbf{G. W. Peters:} conceptualization, formal analysis, funding acquisition, methodology, project administration, resources, supervision, validation, writing (original draft), writing (review and editing).
 
 \bibliographystyle{IEEEtran}
 \bibliography{bib0}
